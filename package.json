@@ -4,12 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "gulp build"
   },
   "author": "BobrovKirill",
   "license": "ISC",
   "dependencies": {
-    "node-sass": "^6.0.1",
     "pug": "^3.0.2"
   },
   "devDependencies": {
@@ -24,9 +24,10 @@
     "gulp-file-include": "^2.3.0",
     "gulp-imagemin": "^7.1.0",
     "gulp-pug": "^5.0.0",
-    "gulp-sass": "^5.0.0",
+    "gulp-sass": "^6.0.1",
     "gulp-ttf2woff": "^1.1.1",
-    "gulp-ttf2woff2": "^4.0.1"
+    "gulp-ttf2woff2": "^4.0.1",
+    "sass": "^1.108.2"
   },
   "browserslist": [
     "last 4 version"
