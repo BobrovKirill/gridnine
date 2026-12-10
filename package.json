@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "gulp watch",
-    "build": "gulp build"
+    "build": "gulp build",
+    "lint": "eslint \"app/js/**/*.js\" gulpfile.js eslint.config.mjs",
+    "lint:fix": "npm run lint -- --fix"
   },
   "author": "BobrovKirill",
   "license": "ISC",
@@ -14,10 +16,12 @@
     "pug": "^3.0.2"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "6.7.3",
     "@babel/core": "^7.15.5",
     "@babel/preset-env": "^7.15.6",
     "browser-sync": "^2.27.5",
     "del": "^6.0.0",
+    "eslint": "9.39.2",
     "gulp": "^4.0.2",
     "gulp-autoprefixer": "^8.0.0",
     "gulp-babel": "^8.0.0",
