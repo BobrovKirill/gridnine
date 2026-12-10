@@ -7,3 +7,16 @@
 -адаптирован под разные экраны
 
 https://bobrovkirill-gridnine.surge.sh/
+
+## Локальный запуск
+
+Для запуска нужны Node.js, npm и Make. Команды проверены на Node.js 22.13.1 и npm 10.9.2.
+
+```sh
+make install
+make run
+```
+
+Приложение доступно по адресу http://localhost:3000. Gulp пересобирает файлы при изменении исходников. Команда `make build` собирает проект в каталог `build/`.
+
+Если Make недоступен, используй `npm ci`, `npm start` и `npm run build`.

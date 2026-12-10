@@ -30,7 +30,7 @@ let path = {
 
 const { src, dest } = require('gulp');
 const gulp = require('gulp');
-const gulpSass = require('gulp-sass')(require('node-sass'));
+const gulpSass = require('gulp-sass')(require('sass'));
 const fileInclude = require('gulp-file-include');
 const gulpBable = require('gulp-babel');
 const browsersync = require('browser-sync').create();
