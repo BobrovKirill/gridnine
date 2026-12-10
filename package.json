@@ -8,7 +8,8 @@
     "start": "gulp watch",
     "build": "gulp build",
     "lint": "eslint \"app/js/**/*.js\" gulpfile.js eslint.config.mjs",
-    "lint:fix": "npm run lint -- --fix"
+    "lint:fix": "npm run lint -- --fix",
+    "hooks:install": "simple-git-hooks"
   },
   "author": "BobrovKirill",
   "license": "ISC",
@@ -32,9 +33,18 @@
     "gulp-sass": "^6.0.1",
     "gulp-ttf2woff": "^1.1.1",
     "gulp-ttf2woff2": "^4.0.1",
-    "sass": "^1.108.2"
+    "lint-staged": "16.2.3",
+    "sass": "^1.108.2",
+    "simple-git-hooks": "2.14.0"
   },
   "browserslist": [
     "last 4 version"
-  ]
+  ],
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged",
+    "preserveUnused": true
+  },
+  "lint-staged": {
+    "{app/js/**/*.js,gulpfile.js,eslint.config.mjs}": "eslint --no-warn-ignored"
+  }
 }
