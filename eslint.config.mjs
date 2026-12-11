@@ -6,6 +6,7 @@ export default antfu(
     vue: false,
     typescript: false,
     jsx: false,
+    test: false,
     stylistic: {
       jsx: false,
       indent: 2,
@@ -23,10 +24,6 @@ export default antfu(
       'style/comma-dangle': ['error', 'always',],
       'style/quote-props': ['error', 'consistent-as-needed',],
     },
-  },
-  {
-    files: ['app/js/**/*.js',],
-    languageOptions: { sourceType: 'script', },
   },
   {
     files: ['gulpfile.js',],

@@ -13,7 +13,7 @@ const path = {
   src: {
     pug: `${sourceFolder}/*.pug`,
     scss: `${sourceFolder}/scss/app.scss`,
-    js: `${sourceFolder}/js/app.js`,
+    js: [`${sourceFolder}/js/app.js`, `${sourceFolder}/js/flight-selection.js`,],
     img: `${sourceFolder}/images/**/*.{jpg,png,svg,gif,ico}`,
     fonts: `${sourceFolder}/fonts/*.ttf`,
     json: `${sourceFolder}/json/*.json`,
