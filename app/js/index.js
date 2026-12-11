@@ -1,3 +1,15 @@
+import {
+  afterPriceFilter,
+  aircompanyFilter,
+  backTime,
+  beforPriceFilter,
+  bestTimeFlySort,
+  maxPriceSort,
+  minPriceSort,
+  toSeconds,
+  transferFilter,
+} from './flight-selection.js'
+
 window.onload = function () {
   const form = document.querySelector('.header__form',)
 
@@ -223,10 +235,6 @@ window.onload = function () {
     },)
   }
 
-  function backTime(data,) {
-    return data.substr(11, 5,)
-  }
-
   function backTimeDiff(timeDep, timeArr, dayDep, dayArr,) {
     const deyDiff = dayArr - dayDep
     const secsDep = toSeconds(timeDep,)
@@ -238,18 +246,6 @@ window.onload = function () {
 
     return `${hours} ч ${mins} мин`
   }
-  function toSeconds(time, day = 0,) {
-    const [hoursStr, minsStr,] = time.split(':',)
-    let hours = Number(hoursStr,)
-    let mins = Number(minsStr,)
-    let secs = 0
-    hours += day * 24
-    mins += hours * 60
-    secs += mins * 60
-
-    return secs
-  }
-
   function backDate(data,) {
     const fullDate = data.substr(0, 10,)
     const day = data.substr(8, 2,)
@@ -278,78 +274,5 @@ window.onload = function () {
   }
   function delAllCards(cardsList,) {
     return cardsList.forEach(el => el.remove(),)
-  }
-
-  // sorts functions
-
-  function maxPriceSort(list,) {
-    return list.sort((a, b,) =>
-      Number(a.flight.price.total.amount,) > Number(b.flight.price.total.amount,)
-        ? -1
-        : 1,
-    )
-  }
-  function minPriceSort(list,) {
-    return list.sort((a, b,) =>
-      Number(a.flight.price.total.amount,) > Number(b.flight.price.total.amount,)
-        ? 1
-        : -1,
-    )
-  }
-  function bestTimeFlySort(list,) {
-    return list.sort((a, b,) => {
-      const aTimeDep = backTime(a.flight.legs[0].segments[0].departureDate,)
-      const aTimeArr = backTime(
-        a.flight.legs[0].segments[a.flight.legs[0].segments.length - 1]
-          .arrivalDate,
-      )
-      const aTimeDepBack = backTime(a.flight.legs[1].segments[0].departureDate,)
-      const aTimeArrBack = backTime(
-        a.flight.legs[1].segments[a.flight.legs[1].segments.length - 1]
-          .arrivalDate,
-      )
-
-      const bTimeDep = backTime(b.flight.legs[0].segments[0].departureDate,)
-      const bTimeArr = backTime(
-        b.flight.legs[0].segments[b.flight.legs[0].segments.length - 1]
-          .arrivalDate,
-      )
-      const bTimeDepBack = backTime(b.flight.legs[1].segments[0].departureDate,)
-      const bTimeArrBack = backTime(
-        b.flight.legs[1].segments[b.flight.legs[1].segments.length - 1]
-          .arrivalDate,
-      )
-
-      const aDiff = toSeconds(aTimeArr,) - toSeconds(aTimeDep,)
-      const aDiffBack = toSeconds(aTimeArrBack,) - toSeconds(aTimeDepBack,)
-      const bDiff = toSeconds(bTimeArr,) - toSeconds(bTimeDep,)
-      const bDiffBack = toSeconds(bTimeArrBack,) - toSeconds(bTimeDepBack,)
-
-      return Math.abs(aDiff,) + Math.abs(aDiffBack,)
-        > Math.abs(bDiff,) + Math.abs(bDiffBack,)
-        ? 1
-        : -1
-    },)
-  }
-  function transferFilter(list, transfer,) {
-    return list.filter(
-      el =>
-        el.flight.legs[0].segments.length - 1 === Number(transfer,)
-        || el.flight.legs[1].segments.length - 1 === Number(transfer,),
-    )
-  }
-  function afterPriceFilter(list, afterPrice,) {
-    return list.filter(
-      el => Number(el.flight.price.total.amount,) > Number(afterPrice,),
-    )
-  }
-  function beforPriceFilter(list, beforePrice,) {
-    return list.filter(
-      el => Number(beforePrice,) > Number(el.flight.price.total.amount,),
-    )
-  }
-
-  function aircompanyFilter(list, aircompany,) {
-    return list.filter(el => el.flight.carrier.airlineCode === aircompany,)
   }
 }
