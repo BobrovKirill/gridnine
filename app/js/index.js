@@ -3,63 +3,42 @@ import { renderFlightCard } from './flight-card.js'
 import { selectFlights } from './flight-selection.js'
 import { readFlightFilters } from './form.js'
 
+const PAGE_SIZE = 2
+
 window.onload = async function () {
   const form = document.querySelector('.header__form')
+  const ticketsList = document.querySelector('.tickets__list')
+  const showMoreButton = document.querySelector('.tickets__btn')
   const flights = await fetchFlights()
+  let selectedFlights = flights
+  let visibleCount = 0
 
-  addTickets(flights)
+  showMore()
 
-  document.addEventListener('click', (e) => {
-    const target = e.target
-    if (target.classList.contains('tickets__btn')) {
-      document.querySelector('.tickets__btn').classList.add('click')
-      renderTickets()
+  showMoreButton.addEventListener('click', showMore)
+  form.addEventListener('input', updateTickets)
+
+  function showMore() {
+    const nextFlights = selectedFlights.slice(visibleCount, visibleCount + PAGE_SIZE)
+    if (nextFlights.length === 0) {
+      return
     }
-  })
 
-  form.addEventListener('input', renderTickets)
+    ticketsList.insertAdjacentHTML('beforeend', renderCards(nextFlights))
+    visibleCount += nextFlights.length
+  }
 
-  function renderTickets() {
+  function updateTickets() {
     const filters = readFlightFilters(form)
-    addTickets(selectFlights(flights, filters), true)
+    const matchingFlights = selectFlights(flights, filters)
+    const visibleFlights = matchingFlights.slice(0, visibleCount || PAGE_SIZE)
+
+    ticketsList.innerHTML = renderCards(visibleFlights)
+    selectedFlights = matchingFlights
+    visibleCount = visibleFlights.length
   }
+}
 
-  function addTickets(filightsList, shouldReplaceCards) {
-    let ticketsListLength
-      = document.querySelectorAll('.tickets__ticket').length
-    if (ticketsListLength > 1) {
-      delAllCards(document.querySelectorAll('.tickets__ticket'))
-    } else if (ticketsListLength === 0) {
-      ticketsListLength += 2
-    }
-
-    if (document.querySelector('.tickets__btn').classList.contains('click')) {
-      ticketsListLength += 2
-      document.querySelector('.tickets__btn').classList.remove('click')
-    }
-
-    if (shouldReplaceCards) {
-      delAllCards(document.querySelectorAll('.tickets__ticket'))
-      renderCards(
-        filightsList.filter(
-          el => filightsList.indexOf(el) < ticketsListLength,
-        ),
-      )
-    } else {
-      renderCards(
-        filightsList.filter(
-          el => filightsList.indexOf(el) < ticketsListLength,
-        ),
-      )
-    }
-  }
-
-  function renderCards(flights) {
-    const tickets = document.querySelector('.tickets__list')
-    flights.forEach(ticket => tickets.insertAdjacentHTML('beforeend', renderFlightCard(ticket)))
-  }
-
-  function delAllCards(cardsList) {
-    return cardsList.forEach(el => el.remove())
-  }
+function renderCards(flights) {
+  return flights.map(renderFlightCard).join('')
 }
