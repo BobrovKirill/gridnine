@@ -21,6 +21,18 @@ make run
 
 Если Make недоступен, используй `npm ci`, `npm start` и `npm run build`.
 
+## Запуск в Docker
+
+При запущенном Docker выполни из корня проекта:
+
+```sh
+docker compose up --build
+```
+
+Gridnine доступен по адресу [http://localhost:3000](http://localhost:3000). Gulp видит изменения в каталоге `app/` и пересобирает приложение. Для остановки нажми Ctrl+C. Чтобы удалить остановленный контейнер и его сеть, выполни `docker compose down`.
+
+Тесты с покрытием можно запустить в том же окружении командой `docker compose run --rm gridnine npm run test:coverage`.
+
 ## Тесты
 
 После установки зависимостей запусти `make test`. Чтобы получить отчёт о покрытии, запусти `make coverage`. Команда завершится с ошибкой, если тесты покроют меньше 60% строк модуля отбора рейсов `app/js/flight-selection.js`.
