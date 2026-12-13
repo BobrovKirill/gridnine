@@ -1,53 +1,53 @@
-import { fetchFlights, } from './api.js'
-import { backTime, selectFlights, toSeconds, } from './flight-selection.js'
-import { readFlightFilters, } from './form.js'
+import { fetchFlights } from './api.js'
+import { backTime, selectFlights, toSeconds } from './flight-selection.js'
+import { readFlightFilters } from './form.js'
 
 window.onload = async function () {
-  const form = document.querySelector('.header__form',)
+  const form = document.querySelector('.header__form')
   const flights = await fetchFlights()
 
-  addTickets(flights,)
+  addTickets(flights)
 
-  document.addEventListener('click', (e,) => {
+  document.addEventListener('click', (e) => {
     const target = e.target
-    if (target.classList.contains('tickets__btn',)) {
-      document.querySelector('.tickets__btn',).classList.add('click',)
+    if (target.classList.contains('tickets__btn')) {
+      document.querySelector('.tickets__btn').classList.add('click')
       renderTickets()
     }
-  },)
+  })
 
-  form.addEventListener('input', renderTickets,)
+  form.addEventListener('input', renderTickets)
 
   function renderTickets() {
-    const filters = readFlightFilters(form,)
-    addTickets(selectFlights(flights, filters,), true,)
+    const filters = readFlightFilters(form)
+    addTickets(selectFlights(flights, filters), true)
   }
 
-  function addTickets(filightsList, shouldReplaceCards,) {
+  function addTickets(filightsList, shouldReplaceCards) {
     let ticketsListLength
-      = document.querySelectorAll('.tickets__ticket',).length
+      = document.querySelectorAll('.tickets__ticket').length
     if (ticketsListLength > 1) {
-      delAllCards(document.querySelectorAll('.tickets__ticket',),)
+      delAllCards(document.querySelectorAll('.tickets__ticket'))
     } else if (ticketsListLength === 0) {
       ticketsListLength += 2
     }
 
-    if (document.querySelector('.tickets__btn',).classList.contains('click',)) {
+    if (document.querySelector('.tickets__btn').classList.contains('click')) {
       ticketsListLength += 2
-      document.querySelector('.tickets__btn',).classList.remove('click',)
+      document.querySelector('.tickets__btn').classList.remove('click')
     }
 
     if (shouldReplaceCards) {
-      delAllCards(document.querySelectorAll('.tickets__ticket',),)
+      delAllCards(document.querySelectorAll('.tickets__ticket'))
       renderCard(
         filightsList.filter(
-          el => filightsList.indexOf(el,) < ticketsListLength,
+          el => filightsList.indexOf(el) < ticketsListLength,
         ),
       )
     } else {
       renderCard(
         filightsList.filter(
-          el => filightsList.indexOf(el,) < ticketsListLength,
+          el => filightsList.indexOf(el) < ticketsListLength,
         ),
       )
     }
@@ -55,9 +55,9 @@ window.onload = async function () {
 
   // render flights card
 
-  function renderCard(filightsList,) {
-    const tickets = document.querySelector('.tickets__list',)
-    filightsList.forEach((el,) => {
+  function renderCard(filightsList) {
+    const tickets = document.querySelector('.tickets__list')
+    filightsList.forEach((el) => {
       // THERE
       const departureAirport
         = el.flight.legs[0].segments[0].departureAirport.caption
@@ -74,14 +74,14 @@ window.onload = async function () {
       const departureLength = el.flight.legs[0].segments.length - 1
 
       const departureData = el.flight.legs[0].segments[0].departureDate
-      const departureTime = backTime(departureData,)
-      const [dayDep, fullDateDep,] = backDate(departureData,)
+      const departureTime = backTime(departureData)
+      const [dayDep, fullDateDep] = backDate(departureData)
 
       const arrivalData
         = el.flight.legs[0].segments[el.flight.legs[0].segments.length - 1]
           .arrivalDate
-      const arrivalTime = backTime(arrivalData,)
-      const [dayArr, fullDateArr,] = backDate(arrivalData,)
+      const arrivalTime = backTime(arrivalData)
+      const [dayArr, fullDateArr] = backDate(arrivalData)
 
       // GENERAL
 
@@ -107,13 +107,13 @@ window.onload = async function () {
       const arrivalLengthBack = el.flight.legs[1].segments.length - 1
 
       const departureDateBack = el.flight.legs[1].segments[0].departureDate
-      const departureTimeBack = backTime(departureDateBack,)
-      const [dayDepBack, fullDateDepBack,] = backDate(departureDateBack,)
+      const departureTimeBack = backTime(departureDateBack)
+      const [dayDepBack, fullDateDepBack] = backDate(departureDateBack)
       const arrivalDateBack
         = el.flight.legs[1].segments[el.flight.legs[1].segments.length - 1]
           .arrivalDate
-      const arrivalTimeBack = backTime(arrivalDateBack,)
-      const [dayArrBack, fullDateArrBack,] = backDate(arrivalDateBack,)
+      const arrivalTimeBack = backTime(arrivalDateBack)
+      const [dayArrBack, fullDateArrBack] = backDate(arrivalDateBack)
 
       const template = `
       <div class="tickets__ticket ticket">
@@ -176,29 +176,29 @@ window.onload = async function () {
         <button class="ticket__btn">ВЫБРАТЬ</button>
       </div>
     `
-      tickets.insertAdjacentHTML('beforeend', template,)
-    },)
+      tickets.insertAdjacentHTML('beforeend', template)
+    })
   }
 
-  function backTimeDiff(timeDep, timeArr, dayDep, dayArr,) {
+  function backTimeDiff(timeDep, timeArr, dayDep, dayArr) {
     const deyDiff = dayArr - dayDep
-    const secsDep = toSeconds(timeDep,)
-    const secsArr = toSeconds(timeArr, deyDiff,)
+    const secsDep = toSeconds(timeDep)
+    const secsArr = toSeconds(timeArr, deyDiff)
     const resultSecs = secsArr - secsDep
 
-    const hours = Math.floor(resultSecs / 60 / 60,)
-    const mins = Math.floor(resultSecs / 60,) - hours * 60
+    const hours = Math.floor(resultSecs / 60 / 60)
+    const mins = Math.floor(resultSecs / 60) - hours * 60
 
     return `${hours} ч ${mins} мин`
   }
-  function backDate(data,) {
-    const fullDate = data.substr(0, 10,)
-    const day = data.substr(8, 2,)
-    return [day, fullDate,]
+  function backDate(data) {
+    const fullDate = data.substr(0, 10)
+    const day = data.substr(8, 2)
+    return [day, fullDate]
   }
 
-  function makeDate(data,) {
-    const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ',]
+  function makeDate(data) {
+    const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ']
     const mounts = {
       '01': 'янв',
       '02': 'фев',
@@ -213,11 +213,11 @@ window.onload = async function () {
       '11': 'ноя',
       '12': 'дек',
     }
-    const [year, mount, day,] = data.split('-',)
-    const date = new Date(year, mount, day,)
-    return `${mounts[String(mount,)]}. ${days[date.getDay()]}`
+    const [year, mount, day] = data.split('-')
+    const date = new Date(year, mount, day)
+    return `${mounts[String(mount)]}. ${days[date.getDay()]}`
   }
-  function delAllCards(cardsList,) {
-    return cardsList.forEach(el => el.remove(),)
+  function delAllCards(cardsList) {
+    return cardsList.forEach(el => el.remove())
   }
 }

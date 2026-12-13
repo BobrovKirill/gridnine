@@ -1,3 +1,3 @@
-export function readFlightFilters(form,) {
-  return Object.fromEntries(new FormData(form,),)
+export function readFlightFilters(form) {
+  return Object.fromEntries(new FormData(form))
 }
