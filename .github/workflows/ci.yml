@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.13.1'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+        env:
+          SKIP_INSTALL_SIMPLE_GIT_HOOKS: '1'
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit tests and check coverage
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build

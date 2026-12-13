@@ -1,0 +1,9 @@
+services:
+  gridnine:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./app:/home/node/app:ro
+      - ./test:/home/node/test:ro
