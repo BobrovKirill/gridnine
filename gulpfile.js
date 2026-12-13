@@ -13,7 +13,7 @@ const path = {
   src: {
     pug: `${sourceFolder}/*.pug`,
     scss: `${sourceFolder}/scss/app.scss`,
-    js: [`${sourceFolder}/js/app.js`, `${sourceFolder}/js/flight-selection.js`,],
+    js: ['app', 'api', 'flight-selection', 'form',].map(name => `${sourceFolder}/js/${name}.js`,),
     img: `${sourceFolder}/images/**/*.{jpg,png,svg,gif,ico}`,
     fonts: `${sourceFolder}/fonts/*.ttf`,
     json: `${sourceFolder}/json/*.json`,

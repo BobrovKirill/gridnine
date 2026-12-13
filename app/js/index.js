@@ -1,3 +1,4 @@
+import { fetchFlights, } from './api.js'
 import {
   afterPriceFilter,
   aircompanyFilter,
@@ -9,40 +10,26 @@ import {
   toSeconds,
   transferFilter,
 } from './flight-selection.js'
+import { readFlightFilters, } from './form.js'
 
-window.onload = function () {
+window.onload = async function () {
   const form = document.querySelector('.header__form',)
+  const flights = await fetchFlights()
 
-  renderTickets()
-
-  // Button click
+  addTickets(flights,)
 
   document.addEventListener('click', (e,) => {
     const target = e.target
     if (target.classList.contains('tickets__btn',)) {
       document.querySelector('.tickets__btn',).classList.add('click',)
-      const formData = new FormData(form,)
-      const obj = Object.fromEntries(formData,)
-      renderTickets(obj,)
+      renderTickets()
     }
   },)
 
-  // readerForm
+  form.addEventListener('input', renderTickets,)
 
-  form.addEventListener('input', () => {
-    const formData = new FormData(form,)
-    const obj = Object.fromEntries(formData,)
-    renderTickets(obj,)
-  },)
-
-  // render tickets
-
-  async function renderTickets(obj,) {
-    const file = '../json/flights.json'
-    const padsedJson = await parsedJson(file,)
-    const filightsList = padsedJson.result.flights
-    addTickets(filightsList, obj,)
-    // return await filightsList;
+  function renderTickets() {
+    addTickets([...flights,], readFlightFilters(form,),)
   }
 
   function addTickets(filightsList, obj,) {
@@ -92,19 +79,6 @@ window.onload = function () {
           el => filightsList.indexOf(el,) < ticketsListLength,
         ),
       )
-    }
-  }
-
-  // parsed Json
-
-  async function parsedJson(file,) {
-    try {
-      const response = await fetch(file, {
-        metod: 'GET',
-      },)
-      return await response.json()
-    } catch (err) {
-      console.log(err,)
     }
   }
 
