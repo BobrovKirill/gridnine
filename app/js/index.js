@@ -1,5 +1,6 @@
 import { fetchFlights } from './api.js'
-import { backTime, selectFlights, toSeconds } from './flight-selection.js'
+import { renderFlightCard } from './flight-card.js'
+import { selectFlights } from './flight-selection.js'
 import { readFlightFilters } from './form.js'
 
 window.onload = async function () {
@@ -39,13 +40,13 @@ window.onload = async function () {
 
     if (shouldReplaceCards) {
       delAllCards(document.querySelectorAll('.tickets__ticket'))
-      renderCard(
+      renderCards(
         filightsList.filter(
           el => filightsList.indexOf(el) < ticketsListLength,
         ),
       )
     } else {
-      renderCard(
+      renderCards(
         filightsList.filter(
           el => filightsList.indexOf(el) < ticketsListLength,
         ),
@@ -53,170 +54,11 @@ window.onload = async function () {
     }
   }
 
-  // render flights card
-
-  function renderCard(filightsList) {
+  function renderCards(flights) {
     const tickets = document.querySelector('.tickets__list')
-    filightsList.forEach((el) => {
-      // THERE
-      const departureAirport
-        = el.flight.legs[0].segments[0].departureAirport.caption
-      const departureAirportUid
-        = el.flight.legs[0].segments[0].departureAirport.uid
-      const departureCity = el.flight.legs[0].segments[0].departureCity.caption
-
-      const arrivalAirport
-        = el.flight.legs[0].segments[0].arrivalAirport.caption
-      const arrivalAirportUid
-        = el.flight.legs[0].segments[0].arrivalAirport.uid
-      const arrivalCity = el.flight.legs[0].segments[0].arrivalCity.caption
-
-      const departureLength = el.flight.legs[0].segments.length - 1
-
-      const departureData = el.flight.legs[0].segments[0].departureDate
-      const departureTime = backTime(departureData)
-      const [dayDep, fullDateDep] = backDate(departureData)
-
-      const arrivalData
-        = el.flight.legs[0].segments[el.flight.legs[0].segments.length - 1]
-          .arrivalDate
-      const arrivalTime = backTime(arrivalData)
-      const [dayArr, fullDateArr] = backDate(arrivalData)
-
-      // GENERAL
-
-      const price = el.flight.price.total.amount
-      const airlines = el.flight.carrier.caption
-      const airlinesCode = el.flight.carrier.airlineCode
-
-      // BACK
-
-      const departureAirportBack
-        = el.flight.legs[1].segments[0].departureAirport.caption
-      const departureAirportUidBack
-        = el.flight.legs[1].segments[0].departureAirport.uid
-      const departureCityBack
-        = el.flight.legs[1].segments[0].departureCity.caption
-
-      const arrivalAirportBack
-        = el.flight.legs[1].segments[0].arrivalAirport.caption
-      const arrivalAirportUidBack
-        = el.flight.legs[1].segments[0].arrivalAirport.uid
-      const arrivalCityBack = el.flight.legs[1].segments[0].arrivalCity.caption
-
-      const arrivalLengthBack = el.flight.legs[1].segments.length - 1
-
-      const departureDateBack = el.flight.legs[1].segments[0].departureDate
-      const departureTimeBack = backTime(departureDateBack)
-      const [dayDepBack, fullDateDepBack] = backDate(departureDateBack)
-      const arrivalDateBack
-        = el.flight.legs[1].segments[el.flight.legs[1].segments.length - 1]
-          .arrivalDate
-      const arrivalTimeBack = backTime(arrivalDateBack)
-      const [dayArrBack, fullDateArrBack] = backDate(arrivalDateBack)
-
-      const template = `
-      <div class="tickets__ticket ticket">
-        <div class="ticket__header header-ticket">
-          <div class="header-ticket__logo"> <img src="/images/${airlinesCode}.svg" alt="logo"></div>
-          <div class="header-ticket__body">
-            <div class="header-ticket__price">${price} &#8381</div>
-            <div class="header-ticket__text">Стоимость для одного взрослого пассажира</div>
-          </div>
-        </div>
-        <div class="ticket__body body-ticket">
-          <div class="body-ticket__header">
-            <div class="body-ticket__left-header">${departureCity}, ${departureAirport}<span>(${departureAirportUid})</span></div>
-            <div class="body-ticket__center-header">&rarr;</div>
-            <div class="body-ticket__right-header">${arrivalCity}, ${arrivalAirport}<span>(${arrivalAirportUid})</span></div>
-          </div>
-          <div class="body-ticket__times">
-            <div class="body-ticket__left-times">${departureTime}<span>${dayArr} ${makeDate(
-              fullDateDep,
-            )}</span></div>
-            <div class="body-ticket__center-times">${backTimeDiff(
-              departureTime,
-              arrivalTime,
-              dayDep,
-              dayArr,
-            )}</div>
-            <div class="body-ticket__right-times">${arrivalTime}<span>${dayDep} ${makeDate(
-              fullDateArr,
-            )}</span></div>
-          </div>
-          <div class="body-ticket__transfer">${departureLength} пересадка</div>
-          <div class="body-ticket__footer">Рейс выполняет: ${airlinesCode} ${airlines}</div>
-        </div>
-        <div class="ticket__line"> </div>
-        <div class="ticket__body body-ticket">
-          <div class="body-ticket__header">
-            <div class="body-ticket__left-header">${departureCityBack}, ${departureAirportBack}<span>(${departureAirportUidBack})</span></div>
-            <div class="body-ticket__center-header">&rarr;</div>
-            <div class="body-ticket__right-header">${arrivalCityBack}, ${arrivalAirportBack}<span>(${arrivalAirportUidBack})</span></div>
-          </div>
-          <div class="body-ticket__times">
-            <div class="body-ticket__left-times">${departureTimeBack}<span>${dayDepBack} ${makeDate(
-              fullDateDepBack,
-            )}</span></div>
-            <div class="body-ticket__center-times">${backTimeDiff(
-              departureTimeBack,
-              arrivalTimeBack,
-              dayDepBack,
-              dayArrBack,
-            )}</div>
-            <div class="body-ticket__right-times">${arrivalTimeBack}<span>${dayArrBack} ${makeDate(
-              fullDateArrBack,
-            )}</span></div>
-          </div>
-          <div class="body-ticket__transfer">${
-            arrivalLengthBack === 0 ? 'без' : arrivalLengthBack
-          } пересадок</div>
-          <div class="body-ticket__footer">Рейс выполняет: ${airlinesCode} ${airlines}</div>
-        </div>
-        <button class="ticket__btn">ВЫБРАТЬ</button>
-      </div>
-    `
-      tickets.insertAdjacentHTML('beforeend', template)
-    })
+    flights.forEach(ticket => tickets.insertAdjacentHTML('beforeend', renderFlightCard(ticket)))
   }
 
-  function backTimeDiff(timeDep, timeArr, dayDep, dayArr) {
-    const deyDiff = dayArr - dayDep
-    const secsDep = toSeconds(timeDep)
-    const secsArr = toSeconds(timeArr, deyDiff)
-    const resultSecs = secsArr - secsDep
-
-    const hours = Math.floor(resultSecs / 60 / 60)
-    const mins = Math.floor(resultSecs / 60) - hours * 60
-
-    return `${hours} ч ${mins} мин`
-  }
-  function backDate(data) {
-    const fullDate = data.substr(0, 10)
-    const day = data.substr(8, 2)
-    return [day, fullDate]
-  }
-
-  function makeDate(data) {
-    const days = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ']
-    const mounts = {
-      '01': 'янв',
-      '02': 'фев',
-      '03': 'мрт',
-      '04': 'апр',
-      '05': 'май',
-      '06': 'июн',
-      '07': 'июл',
-      '08': 'авг',
-      '09': 'сен',
-      '10': 'окт',
-      '11': 'ноя',
-      '12': 'дек',
-    }
-    const [year, mount, day] = data.split('-')
-    const date = new Date(year, mount, day)
-    return `${mounts[String(mount)]}. ${days[date.getDay()]}`
-  }
   function delAllCards(cardsList) {
     return cardsList.forEach(el => el.remove())
   }

@@ -1,18 +1,4 @@
-export function backTime(data) {
-  return data.substr(11, 5)
-}
-
-export function toSeconds(time, day = 0) {
-  const [hoursStr, minsStr] = time.split(':')
-  let hours = Number(hoursStr)
-  let mins = Number(minsStr)
-  let secs = 0
-  hours += day * 24
-  mins += hours * 60
-  secs += mins * 60
-
-  return secs
-}
+import { formatTime, toSeconds } from './formatters.js'
 
 function getPrice(ticket) {
   return Number(ticket.flight.price.total.amount)
@@ -23,8 +9,8 @@ function comparePrice(firstTicket, secondTicket) {
 }
 
 function getLegTimeDifference(leg) {
-  const departure = backTime(leg.segments[0].departureDate)
-  const arrival = backTime(leg.segments.at(-1).arrivalDate)
+  const departure = formatTime(leg.segments[0].departureDate)
+  const arrival = formatTime(leg.segments.at(-1).arrivalDate)
   return Math.abs(toSeconds(arrival) - toSeconds(departure))
 }
 
