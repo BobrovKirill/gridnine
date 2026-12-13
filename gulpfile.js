@@ -28,6 +28,9 @@ const path = {
   clean: `./${projectFolder}/`,
 }
 
+const { Buffer, } = require('node:buffer',)
+const { Transform, } = require('node:stream',)
+const { pipeline, } = require('node:stream/promises',)
 const { src, dest, } = require('gulp',)
 const gulp = require('gulp',)
 const gulpSass = require('gulp-sass',)(require('sass',),)
@@ -81,7 +84,24 @@ function js() {
 }
 
 function json() {
-  return src(path.src.json,).pipe(dest(path.build.json,),)
+  const minifyFlights = new Transform({
+    objectMode: true,
+    transform(file, encoding, callback,) {
+      if (file.basename === 'flights.json') {
+        try {
+          const data = JSON.parse(file.contents.toString('utf8',),)
+          file.contents = Buffer.from(JSON.stringify(data,),)
+        } catch (error) {
+          callback(error,)
+          return
+        }
+      }
+
+      callback(null, file,)
+    },
+  },)
+
+  return pipeline(src(path.src.json,), minifyFlights, dest(path.build.json,).resume(),)
 }
 
 function clean() {
