@@ -1,15 +1,5 @@
 import { fetchFlights, } from './api.js'
-import {
-  afterPriceFilter,
-  aircompanyFilter,
-  backTime,
-  beforPriceFilter,
-  bestTimeFlySort,
-  maxPriceSort,
-  minPriceSort,
-  toSeconds,
-  transferFilter,
-} from './flight-selection.js'
+import { backTime, selectFlights, toSeconds, } from './flight-selection.js'
 import { readFlightFilters, } from './form.js'
 
 window.onload = async function () {
@@ -29,10 +19,11 @@ window.onload = async function () {
   form.addEventListener('input', renderTickets,)
 
   function renderTickets() {
-    addTickets([...flights,], readFlightFilters(form,),)
+    const filters = readFlightFilters(form,)
+    addTickets(selectFlights(flights, filters,), true,)
   }
 
-  function addTickets(filightsList, obj,) {
+  function addTickets(filightsList, shouldReplaceCards,) {
     let ticketsListLength
       = document.querySelectorAll('.tickets__ticket',).length
     if (ticketsListLength > 1) {
@@ -46,27 +37,7 @@ window.onload = async function () {
       document.querySelector('.tickets__btn',).classList.remove('click',)
     }
 
-    if (obj) {
-      if (obj.sort === 'maxPrice') {
-        filightsList = maxPriceSort(filightsList,)
-      } else if (obj.sort === 'minPrice') {
-        filightsList = minPriceSort(filightsList,)
-      } else if (obj.sort === 'bestTime') {
-        filightsList = bestTimeFlySort(filightsList,)
-      }
-      if (obj.transfer) {
-        filightsList = transferFilter(filightsList, obj.transfer,)
-      }
-
-      if (obj.afterPrice) {
-        filightsList = afterPriceFilter(filightsList, obj.afterPrice,)
-      }
-      if (obj.beforePrice) {
-        filightsList = beforPriceFilter(filightsList, obj.beforePrice,)
-      }
-      if (obj.aircompany) {
-        filightsList = aircompanyFilter(filightsList, obj.aircompany,)
-      }
+    if (shouldReplaceCards) {
       delAllCards(document.querySelectorAll('.tickets__ticket',),)
       renderCard(
         filightsList.filter(

@@ -14,73 +14,55 @@ export function toSeconds(time, day = 0,) {
   return secs
 }
 
-export function maxPriceSort(list,) {
-  return list.sort((a, b,) =>
-    Number(a.flight.price.total.amount,) > Number(b.flight.price.total.amount,)
-      ? -1
-      : 1,
-  )
-}
-export function minPriceSort(list,) {
-  return list.sort((a, b,) =>
-    Number(a.flight.price.total.amount,) > Number(b.flight.price.total.amount,)
-      ? 1
-      : -1,
-  )
-}
-export function bestTimeFlySort(list,) {
-  return list.sort((a, b,) => {
-    const aTimeDep = backTime(a.flight.legs[0].segments[0].departureDate,)
-    const aTimeArr = backTime(
-      a.flight.legs[0].segments[a.flight.legs[0].segments.length - 1]
-        .arrivalDate,
-    )
-    const aTimeDepBack = backTime(a.flight.legs[1].segments[0].departureDate,)
-    const aTimeArrBack = backTime(
-      a.flight.legs[1].segments[a.flight.legs[1].segments.length - 1]
-        .arrivalDate,
-    )
-
-    const bTimeDep = backTime(b.flight.legs[0].segments[0].departureDate,)
-    const bTimeArr = backTime(
-      b.flight.legs[0].segments[b.flight.legs[0].segments.length - 1]
-        .arrivalDate,
-    )
-    const bTimeDepBack = backTime(b.flight.legs[1].segments[0].departureDate,)
-    const bTimeArrBack = backTime(
-      b.flight.legs[1].segments[b.flight.legs[1].segments.length - 1]
-        .arrivalDate,
-    )
-
-    const aDiff = toSeconds(aTimeArr,) - toSeconds(aTimeDep,)
-    const aDiffBack = toSeconds(aTimeArrBack,) - toSeconds(aTimeDepBack,)
-    const bDiff = toSeconds(bTimeArr,) - toSeconds(bTimeDep,)
-    const bDiffBack = toSeconds(bTimeArrBack,) - toSeconds(bTimeDepBack,)
-
-    return Math.abs(aDiff,) + Math.abs(aDiffBack,)
-      > Math.abs(bDiff,) + Math.abs(bDiffBack,)
-      ? 1
-      : -1
-  },)
-}
-export function transferFilter(list, transfer,) {
-  return list.filter(
-    el =>
-      el.flight.legs[0].segments.length - 1 === Number(transfer,)
-      || el.flight.legs[1].segments.length - 1 === Number(transfer,),
-  )
-}
-export function afterPriceFilter(list, afterPrice,) {
-  return list.filter(
-    el => Number(el.flight.price.total.amount,) > Number(afterPrice,),
-  )
-}
-export function beforPriceFilter(list, beforePrice,) {
-  return list.filter(
-    el => Number(beforePrice,) > Number(el.flight.price.total.amount,),
-  )
+function getPrice(ticket,) {
+  return Number(ticket.flight.price.total.amount,)
 }
 
-export function aircompanyFilter(list, aircompany,) {
-  return list.filter(el => el.flight.carrier.airlineCode === aircompany,)
+function comparePrice(firstTicket, secondTicket,) {
+  return getPrice(firstTicket,) > getPrice(secondTicket,) ? 1 : -1
+}
+
+function getLegTimeDifference(leg,) {
+  const departure = backTime(leg.segments[0].departureDate,)
+  const arrival = backTime(leg.segments.at(-1,).arrivalDate,)
+  return Math.abs(toSeconds(arrival,) - toSeconds(departure,),)
+}
+
+function getTravelTime(ticket,) {
+  const [outbound, inbound,] = ticket.flight.legs
+  return getLegTimeDifference(outbound,) + getLegTimeDifference(inbound,)
+}
+
+function sortFlights(flights, sort,) {
+  switch (sort) {
+    case 'maxPrice':
+      return flights.toSorted((first, second,) => -comparePrice(first, second,),)
+    case 'minPrice':
+      return flights.toSorted(comparePrice,)
+    case 'bestTime':
+      return flights.toSorted((first, second,) => getTravelTime(first,) > getTravelTime(second,) ? 1 : -1,)
+    default:
+      return flights
+  }
+}
+
+function matchesTransfers(ticket, transfer,) {
+  const [outbound, inbound,] = ticket.flight.legs
+  const count = Number(transfer,)
+  return outbound.segments.length - 1 === count || inbound.segments.length - 1 === count
+}
+
+function matchesPrice(ticket, afterPrice, beforePrice,) {
+  const price = getPrice(ticket,)
+  return (!afterPrice || price > Number(afterPrice,))
+    && (!beforePrice || price < Number(beforePrice,))
+}
+
+export function selectFlights(flights, filters,) {
+  const { sort, transfer, afterPrice, beforePrice, aircompany, } = filters
+  return sortFlights(flights, sort,).filter(ticket =>
+    (!transfer || matchesTransfers(ticket, transfer,))
+    && matchesPrice(ticket, afterPrice, beforePrice,)
+    && (!aircompany || ticket.flight.carrier.airlineCode === aircompany),
+  )
 }
