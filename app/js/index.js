@@ -9,7 +9,18 @@ window.onload = async function () {
   const form = document.querySelector('.header__form')
   const ticketsList = document.querySelector('.tickets__list')
   const showMoreButton = document.querySelector('.tickets__btn')
-  const allFlights = await fetchFlights()
+  const status = document.querySelector('.tickets__status')
+  let allFlights
+
+  try {
+    allFlights = await fetchFlights()
+  } catch (error) {
+    status.textContent = 'Не удалось загрузить билеты. Обновите страницу, чтобы повторить попытку.'
+    showMoreButton.disabled = true
+    console.error(error)
+    return
+  }
+
   let matchingFlights = allFlights
   let visibleCount = 0
 
