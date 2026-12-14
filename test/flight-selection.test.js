@@ -10,20 +10,23 @@ function segment(departure, arrival) {
   }
 }
 
-function ticket(id, amount, airlineCode, outbound, inbound) {
+function ticket(id, amount, airlineCode, outbound, inbound, durations = [60, 120]) {
   return {
     id,
     flight: {
       price: { total: { amount } },
       carrier: { airlineCode },
-      legs: [{ segments: outbound }, { segments: inbound }],
+      legs: [
+        { duration: durations[0], segments: outbound },
+        { duration: durations[1], segments: inbound },
+      ],
     },
   }
 }
 
 const direct = ticket('direct', '1000', 'SU', [segment('08:00', '09:00')], [segment('14:00', '16:00')])
-const outboundTransfer = ticket('outbound-transfer', '900', 'LO', [segment('08:00', '09:00'), segment('10:00', '12:00')], [segment('14:00', '15:00')])
-const inboundTransfer = ticket('inbound-transfer', '12000', 'SU', [segment('08:00', '08:30')], [segment('14:00', '14:30'), segment('15:00', '15:30')])
+const outboundTransfer = ticket('outbound-transfer', '900', 'LO', [segment('08:00', '09:00'), segment('10:00', '12:00')], [segment('14:00', '15:00')], [240, 60])
+const inboundTransfer = ticket('inbound-transfer', '12000', 'SU', [segment('08:00', '08:30')], [segment('14:00', '14:30'), segment('15:00', '15:30')], [30, 90])
 const tickets = [direct, outboundTransfer, inboundTransfer]
 
 test('сортирует билеты по возрастанию цены', () => {
@@ -97,4 +100,13 @@ test('учитывает оба выбранных значения переса
     selectFlights([...tickets, twoTransfers, otherAirline], readFlightFilters({})),
     tickets,
   )
+})
+
+test('сортирует ночной рейс по длительности обоих направлений из данных', () => {
+  const overnight = {
+    departureDate: '2020-12-31T23:45:00',
+    arrivalDate: '2021-01-01T00:45:00',
+  }
+  const shortFlight = ticket('night', '1000', 'SU', [overnight], [segment('14:00', '14:45')], [60, 45])
+  assert.deepEqual(selectFlights([direct, shortFlight], { sort: 'bestTime' }), [shortFlight, direct])
 })

@@ -1,5 +1,3 @@
-import { formatTime, toSeconds } from './formatters.js'
-
 function getPrice(ticket) {
   return Number(ticket.flight.price.total.amount)
 }
@@ -8,15 +6,8 @@ function comparePriceAscending(firstTicket, secondTicket) {
   return getPrice(firstTicket) - getPrice(secondTicket)
 }
 
-function getLegTimeDifferenceInSeconds(leg) {
-  const departure = formatTime(leg.segments[0].departureDate)
-  const arrival = formatTime(leg.segments.at(-1).arrivalDate)
-  return Math.abs(toSeconds(arrival) - toSeconds(departure))
-}
-
-function getTravelTimeInSeconds(ticket) {
-  const [outbound, inbound] = ticket.flight.legs
-  return getLegTimeDifferenceInSeconds(outbound) + getLegTimeDifferenceInSeconds(inbound)
+function getTravelDuration(ticket) {
+  return ticket.flight.legs.reduce((total, leg) => total + leg.duration, 0)
 }
 
 function sortFlights(flights, sort) {
@@ -26,7 +17,7 @@ function sortFlights(flights, sort) {
     case 'priceAsc':
       return flights.toSorted(comparePriceAscending)
     case 'bestTime':
-      return flights.toSorted((first, second) => getTravelTimeInSeconds(first) > getTravelTimeInSeconds(second) ? 1 : -1)
+      return flights.toSorted((first, second) => getTravelDuration(first) - getTravelDuration(second))
     default:
       return flights
   }
