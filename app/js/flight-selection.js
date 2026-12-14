@@ -4,51 +4,58 @@ function getPrice(ticket) {
   return Number(ticket.flight.price.total.amount)
 }
 
-function comparePrice(firstTicket, secondTicket) {
+function comparePriceAscending(firstTicket, secondTicket) {
   return getPrice(firstTicket) > getPrice(secondTicket) ? 1 : -1
 }
 
-function getLegTimeDifference(leg) {
+function getLegTimeDifferenceInSeconds(leg) {
   const departure = formatTime(leg.segments[0].departureDate)
   const arrival = formatTime(leg.segments.at(-1).arrivalDate)
   return Math.abs(toSeconds(arrival) - toSeconds(departure))
 }
 
-function getTravelTime(ticket) {
+function getTravelTimeInSeconds(ticket) {
   const [outbound, inbound] = ticket.flight.legs
-  return getLegTimeDifference(outbound) + getLegTimeDifference(inbound)
+  return getLegTimeDifferenceInSeconds(outbound) + getLegTimeDifferenceInSeconds(inbound)
 }
 
 function sortFlights(flights, sort) {
   switch (sort) {
     case 'maxPrice':
-      return flights.toSorted((first, second) => -comparePrice(first, second))
+      return flights.toSorted((first, second) => -comparePriceAscending(first, second))
     case 'minPrice':
-      return flights.toSorted(comparePrice)
+      return flights.toSorted(comparePriceAscending)
     case 'bestTime':
-      return flights.toSorted((first, second) => getTravelTime(first) > getTravelTime(second) ? 1 : -1)
+      return flights.toSorted((first, second) => getTravelTimeInSeconds(first) > getTravelTimeInSeconds(second) ? 1 : -1)
     default:
       return flights
   }
 }
 
-function matchesTransfers(ticket, transfer) {
+function matchesTransfers(ticket, transferCount) {
   const [outbound, inbound] = ticket.flight.legs
-  const count = Number(transfer)
+  const count = Number(transferCount)
   return outbound.segments.length - 1 === count || inbound.segments.length - 1 === count
 }
 
-function matchesPrice(ticket, afterPrice, beforePrice) {
+function matchesPrice(ticket, minPrice, maxPrice) {
   const price = getPrice(ticket)
-  return (!afterPrice || price > Number(afterPrice))
-    && (!beforePrice || price < Number(beforePrice))
+  return (!minPrice || price > Number(minPrice))
+    && (!maxPrice || price < Number(maxPrice))
 }
 
 export function selectFlights(flights, filters) {
-  const { sort, transfer, afterPrice, beforePrice, aircompany } = filters
+  const {
+    sort,
+    transfer: transferCount,
+    afterPrice: minPrice,
+    beforePrice: maxPrice,
+    aircompany: airlineCode,
+  } = filters
+
   return sortFlights(flights, sort).filter(ticket =>
-    (!transfer || matchesTransfers(ticket, transfer))
-    && matchesPrice(ticket, afterPrice, beforePrice)
-    && (!aircompany || ticket.flight.carrier.airlineCode === aircompany),
+    (!transferCount || matchesTransfers(ticket, transferCount))
+    && matchesPrice(ticket, minPrice, maxPrice)
+    && (!airlineCode || ticket.flight.carrier.airlineCode === airlineCode),
   )
 }

@@ -9,8 +9,8 @@ window.onload = async function () {
   const form = document.querySelector('.header__form')
   const ticketsList = document.querySelector('.tickets__list')
   const showMoreButton = document.querySelector('.tickets__btn')
-  const flights = await fetchFlights()
-  let selectedFlights = flights
+  const allFlights = await fetchFlights()
+  let matchingFlights = allFlights
   let visibleCount = 0
 
   showMore()
@@ -19,7 +19,7 @@ window.onload = async function () {
   form.addEventListener('input', updateTickets)
 
   function showMore() {
-    const nextFlights = selectedFlights.slice(visibleCount, visibleCount + PAGE_SIZE)
+    const nextFlights = matchingFlights.slice(visibleCount, visibleCount + PAGE_SIZE)
     if (nextFlights.length === 0) {
       return
     }
@@ -30,11 +30,11 @@ window.onload = async function () {
 
   function updateTickets() {
     const filters = readFlightFilters(form)
-    const matchingFlights = selectFlights(flights, filters)
-    const visibleFlights = matchingFlights.slice(0, visibleCount || PAGE_SIZE)
+    const nextMatchingFlights = selectFlights(allFlights, filters)
+    const visibleFlights = nextMatchingFlights.slice(0, visibleCount || PAGE_SIZE)
 
     ticketsList.innerHTML = renderCards(visibleFlights)
-    selectedFlights = matchingFlights
+    matchingFlights = nextMatchingFlights
     visibleCount = visibleFlights.length
   }
 }
