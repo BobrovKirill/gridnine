@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { selectFlights } from '../app/js/flight-selection.js'
+import { readFlightFilters } from '../app/js/form.js'
 
 function segment(departure, arrival) {
   return {
@@ -26,11 +27,11 @@ const inboundTransfer = ticket('inbound-transfer', '12000', 'SU', [segment('08:0
 const tickets = [direct, outboundTransfer, inboundTransfer]
 
 test('сортирует билеты по возрастанию цены', () => {
-  assert.deepEqual(selectFlights(tickets, { sort: 'minPrice' }), [outboundTransfer, direct, inboundTransfer])
+  assert.deepEqual(selectFlights(tickets, { sort: 'priceAsc' }), [outboundTransfer, direct, inboundTransfer])
 })
 
 test('сортирует билеты по убыванию цены', () => {
-  assert.deepEqual(selectFlights(tickets, { sort: 'maxPrice' }), [inboundTransfer, direct, outboundTransfer])
+  assert.deepEqual(selectFlights(tickets, { sort: 'priceDesc' }), [inboundTransfer, direct, outboundTransfer])
 })
 
 test('сортирует билеты по суммарному времени в пути туда и обратно для рейсов в пределах одного дня', () => {
@@ -46,26 +47,54 @@ test('исключает билеты с ценой на верхней гран
 })
 
 test('выбирает билеты с одной пересадкой хотя бы в одном направлении', () => {
-  assert.deepEqual(selectFlights(tickets, { transfer: '1' }), [outboundTransfer, inboundTransfer])
+  assert.deepEqual(selectFlights(tickets, { transferCounts: [1] }), [outboundTransfer, inboundTransfer])
 })
 
 test('выбирает билеты нужной авиакомпании и сохраняет их порядок', () => {
-  assert.deepEqual(selectFlights(tickets, { aircompany: 'SU' }), [direct, inboundTransfer])
+  assert.deepEqual(selectFlights(tickets, { airlineCodes: ['SU'] }), [direct, inboundTransfer])
 })
 
 test('возвращает пустой список, если у выбранной авиакомпании нет билетов', () => {
-  assert.deepEqual(selectFlights(tickets, { aircompany: 'AF' }), [])
+  assert.deepEqual(selectFlights(tickets, { airlineCodes: ['AF'] }), [])
 })
 
 test('применяет фильтры вместе и сохраняет исходный порядок билетов', () => {
   const flights = Object.freeze([...tickets])
   const filters = {
-    sort: 'minPrice',
-    transfer: '1',
+    sort: 'priceAsc',
+    transferCounts: [1],
     afterPrice: '500',
     beforePrice: '15000',
-    aircompany: 'SU',
+    airlineCodes: ['SU'],
   }
   assert.deepEqual(selectFlights(flights, filters), [inboundTransfer])
   assert.deepEqual(selectFlights(flights, {}), tickets)
+})
+
+test('сохраняет порядок билетов с одинаковой ценой при сортировке в обе стороны', () => {
+  const samePrice = { ...direct, id: 'same-price' }
+  const flights = [direct, outboundTransfer, samePrice]
+  assert.deepEqual(selectFlights(flights, { sort: 'priceAsc' }), [outboundTransfer, direct, samePrice])
+  assert.deepEqual(selectFlights(flights, { sort: 'priceDesc' }), [direct, samePrice, outboundTransfer])
+})
+
+test('учитывает оба выбранных значения пересадок и обе авиакомпании из формы', (t) => {
+  const fields = new FormData()
+  fields.append('transfer', '1')
+  fields.append('transfer', '0')
+  fields.append('aircompany', 'LO')
+  fields.append('aircompany', 'SU')
+  function mockFormData() {
+    return fields
+  }
+  t.mock.method(globalThis, 'FormData', mockFormData)
+
+  const segments = Array.from({ length: 3 }, () => segment('08:00', '09:00'))
+  const twoTransfers = ticket('two-transfers', '900', 'SU', segments, segments)
+  const otherAirline = ticket('other-airline', '900', 'AF', [segments[0]], [segments[0]])
+
+  assert.deepEqual(
+    selectFlights([...tickets, twoTransfers, otherAirline], readFlightFilters({})),
+    tickets,
+  )
 })

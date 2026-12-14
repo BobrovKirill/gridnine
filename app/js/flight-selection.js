@@ -5,7 +5,7 @@ function getPrice(ticket) {
 }
 
 function comparePriceAscending(firstTicket, secondTicket) {
-  return getPrice(firstTicket) > getPrice(secondTicket) ? 1 : -1
+  return getPrice(firstTicket) - getPrice(secondTicket)
 }
 
 function getLegTimeDifferenceInSeconds(leg) {
@@ -21,9 +21,9 @@ function getTravelTimeInSeconds(ticket) {
 
 function sortFlights(flights, sort) {
   switch (sort) {
-    case 'maxPrice':
-      return flights.toSorted((first, second) => -comparePriceAscending(first, second))
-    case 'minPrice':
+    case 'priceDesc':
+      return flights.toSorted((first, second) => comparePriceAscending(second, first))
+    case 'priceAsc':
       return flights.toSorted(comparePriceAscending)
     case 'bestTime':
       return flights.toSorted((first, second) => getTravelTimeInSeconds(first) > getTravelTimeInSeconds(second) ? 1 : -1)
@@ -32,10 +32,8 @@ function sortFlights(flights, sort) {
   }
 }
 
-function matchesTransfers(ticket, transferCount) {
-  const [outbound, inbound] = ticket.flight.legs
-  const count = Number(transferCount)
-  return outbound.segments.length - 1 === count || inbound.segments.length - 1 === count
+function matchesTransfers(ticket, transferCounts) {
+  return ticket.flight.legs.some(leg => transferCounts.includes(leg.segments.length - 1))
 }
 
 function matchesPrice(ticket, minPrice, maxPrice) {
@@ -47,15 +45,15 @@ function matchesPrice(ticket, minPrice, maxPrice) {
 export function selectFlights(flights, filters) {
   const {
     sort,
-    transfer: transferCount,
+    transferCounts = [],
     afterPrice: minPrice,
     beforePrice: maxPrice,
-    aircompany: airlineCode,
+    airlineCodes = [],
   } = filters
 
   return sortFlights(flights, sort).filter(ticket =>
-    (!transferCount || matchesTransfers(ticket, transferCount))
+    (transferCounts.length === 0 || matchesTransfers(ticket, transferCounts))
     && matchesPrice(ticket, minPrice, maxPrice)
-    && (!airlineCode || ticket.flight.carrier.airlineCode === airlineCode),
+    && (airlineCodes.length === 0 || airlineCodes.includes(ticket.flight.carrier.airlineCode)),
   )
 }
