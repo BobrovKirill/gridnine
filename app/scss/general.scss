@@ -1,3 +1,5 @@
+@use 'variables';
+
 @mixin reset {
   padding: 0;
   margin: 0;
@@ -10,9 +12,9 @@
 }
 * {
   @include reset;
-  font-size: $fontsize;
-  color: $secondary;
-  font-family: $fontfamily;
+  font-size: variables.$fontsize;
+  color: variables.$secondary;
+  font-family: variables.$fontfamily;
   box-sizing: border-box;
 }
 body {
@@ -21,7 +23,7 @@ body {
 .main {
   &__container {
     position: relative;
-    @media (max-width: $md2) {
+    @media (max-width: variables.$md2) {
       position: static;
       display: flex;
       flex-direction: column;

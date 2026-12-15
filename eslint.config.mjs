@@ -2,7 +2,7 @@ import antfu from '@antfu/eslint-config'
 
 export default antfu(
   {
-    ignores: ['build/**', 'app/js/app.js'],
+    ignores: ['build/**'],
     vue: false,
     typescript: false,
     jsx: false,

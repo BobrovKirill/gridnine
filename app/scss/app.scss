@@ -1,6 +1,5 @@
-@import 'utilities/fonts.scss';
-@import 'variables.scss';
-@import 'general.scss';
-@import 'utilities/containers.scss';
-@import 'header.scss';
-@import 'tickets.scss';
+@use 'utilities/fonts';
+@use 'general';
+@use 'utilities/containers';
+@use 'header';
+@use 'tickets';

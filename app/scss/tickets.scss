@@ -1,9 +1,11 @@
+@use 'variables';
+
 .tickets {
   background-color: white;
   margin-left: 300px;
   position: relative;
   top: -534px;
-  @media (max-width: $md2) {
+  @media (max-width: variables.$md2) {
     position: static;
     width: 100%;
     margin-left: 0;
