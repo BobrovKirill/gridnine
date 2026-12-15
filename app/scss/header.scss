@@ -1,3 +1,5 @@
+@use 'variables';
+
 .header {
   position: sticky;
   top: 60px;
@@ -5,7 +7,7 @@
   width: 300px;
   background-color: white;
   z-index: 10;
-  @media (max-width: $md2) {
+  @media (max-width: variables.$md2) {
     position: static;
     width: 100%;
   }
@@ -13,7 +15,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    @media (max-width: $md2) {
+    @media (max-width: variables.$md2) {
       flex-direction: row;
       flex-wrap: wrap;
       justify-content: center;
@@ -25,7 +27,7 @@
     &:not(:last-child) {
       margin-bottom: 40px;
     }
-    @media (max-width: $md2) {
+    @media (max-width: variables.$md2) {
       margin-right: 10px;
     }
   }

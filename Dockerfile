@@ -10,5 +10,7 @@ COPY --chown=node:node gulpfile.js eslint.config.mjs ./
 COPY --chown=node:node app/ ./app/
 COPY --chown=node:node test/ ./test/
 
+ENV BROWSERSYNC_OPEN=false
+
 EXPOSE 3000
 CMD ["npm", "start"]

@@ -2,7 +2,7 @@ import antfu from '@antfu/eslint-config'
 
 export default antfu(
   {
-    ignores: ['build/**', 'app/js/app.js',],
+    ignores: ['build/**'],
     vue: false,
     typescript: false,
     jsx: false,
@@ -21,12 +21,12 @@ export default antfu(
       'no-console': 'off',
       'no-debugger': 'off',
       'style/brace-style': 'off',
-      'style/comma-dangle': ['error', 'always',],
-      'style/quote-props': ['error', 'consistent-as-needed',],
+      'style/comma-dangle': ['error', 'always-multiline'],
+      'style/quote-props': ['error', 'consistent-as-needed'],
     },
   },
   {
-    files: ['gulpfile.js',],
-    languageOptions: { sourceType: 'commonjs', },
+    files: ['gulpfile.js'],
+    languageOptions: { sourceType: 'commonjs' },
   },
 )

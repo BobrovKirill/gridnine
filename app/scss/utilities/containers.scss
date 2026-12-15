@@ -1,6 +1,8 @@
+@use '../variables';
+
 
 .container{
-	max-width: $containerMaxWidth;
+	max-width: variables.$containerMaxWidth;
 	padding: 0 15px;
 	margin: 0 auto;
 }
